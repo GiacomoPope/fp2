@@ -1018,10 +1018,10 @@ macro_rules! define_fp2_from_type {
 
             /// Precompute an array of indicies to optimally compute the look-up table for
             /// discrete log computations for elements of order 2^n.
-            fn precompute_dlp_table_index(n: usize) -> Vec<usize> {
+            fn precompute_dlp_table_index(n: usize) -> $crate::__private::Vec<usize> {
                 // TODO: this may not be the fastest method when this table is pre-computed on
                 // the fly, and this should be experimented with in the future.
-                fn dlp_table_index_inner(dd: &mut Vec<usize>, base: usize, n: usize) {
+                fn dlp_table_index_inner(dd: &mut $crate::__private::Vec<usize>, base: usize, n: usize) {
                     dd.push(base);
                     if n == 1 {
                         return;
@@ -1032,11 +1032,11 @@ macro_rules! define_fp2_from_type {
                     dlp_table_index_inner(dd, base + n0, n1);
                 }
 
-                let mut dd = Vec::new();
+                let mut dd = $crate::__private::Vec::new();
                 dlp_table_index_inner(&mut dd, 0, n);
                 dd.sort();
 
-                let mut dd2 = Vec::new();
+                let mut dd2 = $crate::__private::Vec::new();
                 for i in 0..dd.len() {
                     let v = dd[i];
                     let j = dd2.len();
@@ -1058,11 +1058,11 @@ macro_rules! define_fp2_from_type {
             ///
             /// Note that the first value (gpp[0]) is g itself, and the last one must
             /// be -1 (otherwise, g does not have order exactly 2^e).
-            fn precompute_dlp_tables(self, n: usize) -> (Vec<usize>, Vec<Self>, u32) {
+            fn precompute_dlp_tables(self, n: usize) -> ($crate::__private::Vec<usize>, $crate::__private::Vec<Self>, u32) {
                 // First compute a table of indicies, we will compute and store
                 // the values g^(2^dlog_table[j])
                 let dlog_table = Self::precompute_dlp_table_index(n);
-                let mut gpp = vec![Self::ZERO; dlog_table.len()];
+                let mut gpp = $crate::__private::vec![Self::ZERO; dlog_table.len()];
 
                 // Compute g^(2^dlog_table[j])
                 gpp[0] = self;
@@ -1094,13 +1094,13 @@ macro_rules! define_fp2_from_type {
             #[allow(clippy::too_many_arguments)]
             fn solve_dlp_n_inner(
                 self,
-                gpp: &Vec<Self>,
+                gpp: &$crate::__private::Vec<Self>,
                 gk: usize,
                 x: &Self,
                 v: &mut [u8],
                 voff: usize,
                 e: usize,
-                dlog_table: &Vec<usize>,
+                dlog_table: &$crate::__private::Vec<usize>,
             ) -> u32 {
                 let lg = e - dlog_table[gk];
 
@@ -1161,8 +1161,8 @@ macro_rules! define_fp2_from_type {
                 self,
                 x: &Self,
                 e: usize,
-                precomputed_tables: Option<(&Vec<usize>, &Vec<Self>)>,
-            ) -> (Vec<u8>, u32) {
+                precomputed_tables: Option<(&$crate::__private::Vec<usize>, &$crate::__private::Vec<Self>)>,
+            ) -> ($crate::__private::Vec<u8>, u32) {
                 // Method: consider g, x and lg such that:
                 //   g has multiplicative order 2^lg
                 //   x = g^v for some v (in the 0 to 2^lg-1 range)
@@ -1203,7 +1203,7 @@ macro_rules! define_fp2_from_type {
                 };
 
                 // Apply the recursion.
-                let mut v = vec![0u8; (e + 7) >> 3];
+                let mut v = $crate::__private::vec![0u8; (e + 7) >> 3];
                 let ok1 = self.solve_dlp_n_inner(&gpp, 0, x, &mut v, 0, e, &dlog_table);
                 (v, ok0 & ok1)
             }
@@ -1220,8 +1220,8 @@ macro_rules! define_fp2_from_type {
 
         // ========================================================================
 
-        impl ::std::fmt::Display for $typename {
-            fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {
+        impl ::core::fmt::Display for $typename {
+            fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
                 write!(f, "i*{} + {}", self.x1, self.x0)
             }
         }
@@ -1756,7 +1756,7 @@ macro_rules! define_fp2_from_type {
                 self.is_square_base_field()
             }
 
-            fn precompute_dlp_tables(self, n: usize) -> (Vec<usize>, Vec<Self>, u32) {
+            fn precompute_dlp_tables(self, n: usize) -> ($crate::__private::Vec<usize>, $crate::__private::Vec<Self>, u32) {
                 self.precompute_dlp_tables(n)
             }
 
@@ -1764,8 +1764,8 @@ macro_rules! define_fp2_from_type {
                 self,
                 x: &Self,
                 e: usize,
-                precomputed_tables: Option<(&Vec<usize>, &Vec<Self>)>,
-            ) -> (Vec<u8>, u32) {
+                precomputed_tables: Option<(&$crate::__private::Vec<usize>, &$crate::__private::Vec<Self>)>,
+            ) -> ($crate::__private::Vec<u8>, u32) {
                 self.solve_dlp_2e(x, e, precomputed_tables)
             }
         }

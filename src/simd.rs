@@ -24,7 +24,18 @@ mod tests;
 pub fn dispatch<F: MontgomeryField, O: PackedOperation<F>, const L: usize, const LOW: usize>(
     operation: O,
 ) -> O::Output {
-    dispatch_at::<F, O, L, LOW>(fearless_simd::Level::new(), operation)
+    dispatch_at::<F, O, L, LOW>(level(), operation)
+}
+
+/// The SIMD level used for dispatch.
+///
+/// With the `std` feature, this is detected at runtime (and cached by
+/// `fearless_simd`). Without it, runtime detection is unavailable, so this is
+/// the level statically enabled for the compilation target, e.g. via
+/// `-C target-feature=+avx2`.
+#[inline]
+pub(crate) fn level() -> fearless_simd::Level {
+    fearless_simd::Level::try_detect().unwrap_or_else(fearless_simd::Level::baseline)
 }
 
 /// Runs a packed computation at the given SIMD level, with serial fallback.

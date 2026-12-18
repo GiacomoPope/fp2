@@ -5,8 +5,9 @@
 //! - FqRnd: specialised trait for computing random elements in the field
 //! - FqRoots: specialised trait for computing roots in the field. Note `Fq` expects `set_sqrt()` and `sqrt` due to the commonality of their usage.
 //! - Fp2: a supertrait of Fq for the finite field GF(p^2) with modulus x^2 + 1
+use alloc::vec::Vec;
+use core::fmt::Display;
 use core::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Sub, SubAssign};
-use std::fmt::Display;
 
 /// Trait for Finite Field Arithmetic for the field GF(q). These are the core arithmetic and
 /// constant time operations which are expected to be implemented for all fields.

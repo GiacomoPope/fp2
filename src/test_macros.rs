@@ -29,9 +29,9 @@ macro_rules! define_fp_tests {
         }
 
         /// Generate a single deterministic test byte vector for index `i`.
-        fn fp_test_vector(i: usize) -> Vec<u8> {
+        fn fp_test_vector(i: usize) -> $crate::__private::Vec<u8> {
             let len = (<$Fp>::ENCODED_LENGTH + 64) & !31usize;
-            let mut fp_bytes = vec![0u8; len];
+            let mut fp_bytes = $crate::__private::vec![0u8; len];
             let mut sh = ::sha2::Sha256::new();
             for j in 0..(len >> 5) {
                 sh.update([i as u64, j as u64].map(u64::to_le_bytes).concat());
@@ -42,8 +42,8 @@ macro_rules! define_fp_tests {
 
         /// Return a zeroed byte vector of the standard test length,
         /// representing the field element zero.
-        fn fp_zero_vector() -> Vec<u8> {
-            vec![0u8; (<$Fp>::ENCODED_LENGTH + 64) & !31usize]
+        fn fp_zero_vector() -> $crate::__private::Vec<u8> {
+            $crate::__private::vec![0u8; (<$Fp>::ENCODED_LENGTH + 64) & !31usize]
         }
 
         /// The big int library returns a negative value if the input
@@ -116,7 +116,7 @@ macro_rules! define_fp_tests {
             );
 
             // The modulus itself encodes a value >= p and must fail.
-            let mut p_bytes = vec![0u8; <$Fp>::ENCODED_LENGTH];
+            let mut p_bytes = $crate::__private::vec![0u8; <$Fp>::ENCODED_LENGTH];
             for i in 0..<$Fp>::N {
                 let word_bytes = <$Fp>::MODULUS[i].to_le_bytes();
                 let start = i * 8;
@@ -519,10 +519,10 @@ macro_rules! define_fp_tests {
         fn fp_test_batch_invert() {
             // Non-zero batch: each result must match individual invert().
             let n = 20;
-            let mut elems: Vec<_> = (0..n)
+            let mut elems: $crate::__private::Vec<_> = (0..n)
                 .map(|j| <$Fp>::decode_reduce(&fp_test_vector(j)))
                 .collect();
-            let expected: Vec<_> = elems.iter().map(|x| x.invert()).collect();
+            let expected: $crate::__private::Vec<_> = elems.iter().map(|x| x.invert()).collect();
             <$Fp>::batch_invert(&mut elems);
             for (j, (got, exp)) in elems.iter().zip(expected.iter()).enumerate() {
                 assert_eq!(
@@ -534,12 +534,12 @@ macro_rules! define_fp_tests {
 
             // Batch containing zeros at known positions: invert(0) == 0 by
             // convention, so batch_invert must return zero at those positions.
-            let mut mixed: Vec<_> = (0..10)
+            let mut mixed: $crate::__private::Vec<_> = (0..10)
                 .map(|j| <$Fp>::decode_reduce(&fp_test_vector(j)))
                 .collect();
             mixed[3] = <$Fp>::ZERO;
             mixed[7] = <$Fp>::ZERO;
-            let expected: Vec<_> = mixed.iter().map(|x| x.invert()).collect();
+            let expected: $crate::__private::Vec<_> = mixed.iter().map(|x| x.invert()).collect();
             <$Fp>::batch_invert(&mut mixed);
             for (j, (got, exp)) in mixed.iter().zip(expected.iter()).enumerate() {
                 assert_eq!(
@@ -554,7 +554,7 @@ macro_rules! define_fp_tests {
         #[test]
         fn fp_test_pow_fermat() {
             // Compute p-1 as a little-endian byte array.
-            let mut exp_bytes = vec![0u8; <$Fp>::N * 8];
+            let mut exp_bytes = $crate::__private::vec![0u8; <$Fp>::N * 8];
             let mut borrow = 1u64;
             for i in 0..<$Fp>::N {
                 let (d, b) = <$Fp>::MODULUS[i].overflowing_sub(borrow);
@@ -926,9 +926,9 @@ macro_rules! define_fp2_tests {
         }
 
         /// Generate a single deterministic test byte vector for index `i`.
-        fn fp2_test_vector(i: usize) -> Vec<u8> {
+        fn fp2_test_vector(i: usize) -> $crate::__private::Vec<u8> {
             let len = (<$Fp2>::ENCODED_LENGTH + 64) & !31usize;
-            let mut fp2_bytes = vec![0u8; len];
+            let mut fp2_bytes = $crate::__private::vec![0u8; len];
             let mut sh = ::sha2::Sha256::new();
             for j in 0..(len >> 5) {
                 sh.update([i as u64, j as u64].map(u64::to_le_bytes).concat());
@@ -939,8 +939,8 @@ macro_rules! define_fp2_tests {
 
         /// Return a zeroed byte vector of the standard Fp2 test length,
         /// representing the field element zero.
-        fn fp2_zero_vector() -> Vec<u8> {
-            vec![0u8; (<$Fp2>::ENCODED_LENGTH + 64) & !31usize]
+        fn fp2_zero_vector() -> $crate::__private::Vec<u8> {
+            $crate::__private::vec![0u8; (<$Fp2>::ENCODED_LENGTH + 64) & !31usize]
         }
 
         /// Decode the two base-field components from an encoded Fp2 element.
