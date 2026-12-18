@@ -7,7 +7,13 @@
 //! cryptographic research, meaning the current functionality is tailored for
 //! a particular set of problems.
 
+#![no_std]
 #![recursion_limit = "256"]
+
+extern crate alloc;
+
+#[cfg(test)]
+extern crate std;
 
 pub mod fp2_gen;
 pub mod fp_gen;
@@ -23,6 +29,10 @@ mod simd;
 /// Support for downstream expansions of this crate's macros.
 #[doc(hidden)]
 pub mod __private {
+    // The macros of this crate expand inside downstream crates, which may be
+    // `no_std`, so they reach `Vec` and `vec!` through these re-exports.
+    pub use alloc::{vec, vec::Vec};
+
     #[cfg(feature = "simd")]
     pub use crate::simd::{MontgomeryDigits, MontgomeryField, dispatch};
 

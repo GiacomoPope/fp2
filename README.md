@@ -9,6 +9,21 @@ $\mathbb{F}\_{p}$ and $\mathbb{F}\_{p^2}$ where $p \equiv 3 \pmod 4$. Used curre
 
 These two macros have ended up being stuck inside every rust crypto thing I've written recently for isogeny-based crypto. The idea of this repository is to dedicate a central place to work on them to avoid there being many related but incompatible versions throughout my projects.
 
+## `no_std` support
+
+The crate is `#![no_std]` and only needs the `alloc` crate, so it can be used
+on embedded targets (for example `thumbv7em-none-eabihf`) as long as a global
+allocator is provided.
+
+The `std` feature is enabled by default; it only lets the `simd` feature pick
+the best SIMD instructions at runtime. Without `std`, `simd` still works but
+uses only the instructions enabled at compile time (`target-feature`). On
+embedded targets, turn off default features when enabling `simd`:
+
+```toml
+fp2 = { version = "0.6", default-features = false, features = ["simd"] }
+```
+
 
 ## Usage
 

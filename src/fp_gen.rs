@@ -2201,27 +2201,31 @@ macro_rules! define_fp_core {
          * as well as a display method.
          */
 
-        impl ::std::fmt::Display for $typename {
-            fn fmt(&self, f: &mut ::std::fmt::Formatter) -> ::std::fmt::Result {
+        impl ::core::fmt::Display for $typename {
+            fn fmt(&self, f: &mut ::core::fmt::Formatter) -> ::core::fmt::Result {
                 // Encode the value to get a canonical value
                 let v_bytes = self.encode();
 
-                // Convert the bytes into a base-16 string
-                let mut v_hex_string: String = v_bytes
-                    .iter()
-                    .rev()
-                    .map(|byte| format!("{:02x}", byte)) // Format each byte as a two-digit hex
-                    .collect();
-
-                // Remove leading zeros
-                v_hex_string = v_hex_string.trim_start_matches("0").to_string();
-
-                // If the value was zero, we need to add a zero back
-                if v_hex_string.is_empty() {
-                    v_hex_string = String::from("0");
+                // Write the value in base 16, most significant digit first,
+                // skipping leading zeros. This writes directly to the formatter
+                // so that no allocation is needed.
+                f.write_str("0x")?;
+                let mut leading_zero = true;
+                for byte in v_bytes.iter().rev() {
+                    for digit in [byte >> 4, byte & 0xf] {
+                        if leading_zero && digit == 0 {
+                            continue;
+                        }
+                        leading_zero = false;
+                        write!(f, "{:x}", digit)?;
+                    }
                 }
 
-                write!(f, "0x{}", v_hex_string)
+                // If the value was zero, we need to add a zero back
+                if leading_zero {
+                    f.write_str("0")?;
+                }
+                Ok(())
             }
         }
 

@@ -58,6 +58,21 @@ jobs:
     - run: cargo test --release --features simd
     - run: cargo test --release --features test-simd-fallback --lib
 
+  no_std:
+    name: no_std (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [ thumbv7em-none-eabi, aarch64-unknown-none ]
+    steps:
+    - uses: actions/checkout@v4
+    - uses: dtolnay/rust-toolchain@stable
+      with:
+        targets: ${{ matrix.target }}
+    - run: cargo build --lib --no-default-features --target ${{ matrix.target }}
+    - run: cargo build --lib --no-default-features --features simd --target ${{ matrix.target }}
+
   lint:
     runs-on: ubuntu-latest
 
